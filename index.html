@@ -422,6 +422,51 @@ html.tx, html.tx * { transition: background-color .35s ease, color .35s ease, bo
   .nav a { padding-block: .7rem; }
 }
 
+/* ===== Телефоны: компактная шапка и карточки ===== */
+.top { transition: transform .3s ease; }
+@media (max-width: 759px) {
+  .top.away { transform: translateY(-100%); }
+  .logo { margin-block: .4rem; }
+  .back { margin-block: .4rem; }
+  .pill, .theme-btn { margin-block: .4rem; }
+  .nav a { padding-block: .45rem .55rem; }
+  [id] { scroll-margin-top: 1rem; }
+}
+@media (max-width: 520px) {
+  .pill .pill-t { display: none; }
+  .pill { padding: .35rem .4rem .35rem .75rem; gap: .4rem; }
+}
+
+@media (max-width: 600px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: stretch; }
+  .card { display: flex; flex-direction: column; }
+  .card > .ph { flex: none; aspect-ratio: 3 / 4; width: 100%; }
+  .card-body { display: flex; flex-direction: column; flex: 1; padding: .6rem; gap: .4rem; align-content: start; }
+  .card-body > :nth-child(6) { order: 1; }
+  .card-body > :nth-child(1) { order: 2; }
+  .card-body > :nth-child(2) { order: 3; }
+  .card-body > :nth-child(5) { order: 4; }
+  .card-body > :nth-child(3) { order: 5; }
+  .card-body > :nth-child(4) { order: 6; }
+  .card-body > :nth-child(7) { order: 7; }
+  .card:not(.open) .drawer { margin-top: -.4rem; }
+  .actions { gap: .4rem; }
+  .actions .add { flex: 1; min-width: 0; padding: .6rem .3rem; font-size: .78rem; }
+  .actions .more { flex: 0 0 2.6rem; padding: .6rem 0; }
+  .actions .more span { display: none; }
+  .meta { font-size: .6rem; gap: .3rem; }
+  .fit { padding: .1rem .35rem; }
+  .card h3 { font-size: .95rem; line-height: 1.2; }
+  .price { margin-top: 0; }
+  .amount { font-size: 1.25rem; }
+  .cur { font-size: .9rem; }
+  .inst { font-size: .62rem; }
+  .short { font-size: .78rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags li { font-size: .6rem; padding: .1rem .35rem; }
+  .drawer-in p { font-size: .8rem; }
+  .drawer-in dl { font-size: .76rem; gap: .3rem .6rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
@@ -451,7 +496,7 @@ html.tx, html.tx * { transition: background-color .35s ease, color .35s ease, bo
       </button>
       <button class="pill" id="cartBtn" type="button" aria-haspopup="dialog" aria-label="Корзина, пусто">
         <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h2.5l1.8 9.2h8.4L17 6H5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="16.2" r="1.3" fill="currentColor"/><circle cx="14" cy="16.2" r="1.3" fill="currentColor"/></svg>
-        Корзина <b id="cnt">0</b>
+        <span class="pill-t">Корзина</span> <b id="cnt">0</b>
       </button>
     </div>
   </header>
@@ -1224,6 +1269,19 @@ html.tx, html.tx * { transition: background-color .35s ease, color .35s ease, bo
     setTimeout(function () { root.classList.remove('tx'); }, 400);
   });
   applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+
+  /* ---------- Шапка прячется при прокрутке вниз (телефон) ---------- */
+  var topBar = document.querySelector('.top'), lastY = window.scrollY, tick = false;
+  window.addEventListener('scroll', function () {
+    if (tick) return; tick = true;
+    requestAnimationFrame(function () {
+      var y = window.scrollY, d = y - lastY;
+      if (window.innerWidth >= 760 || y <= 80 || d < -6) topBar.classList.remove('away');
+      else if (d > 6) topBar.classList.add('away');
+      if (Math.abs(d) > 6) lastY = y;
+      tick = false;
+    });
+  }, { passive: true });
 
   /* ---------- Старт ---------- */
   showService('install');
